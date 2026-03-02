@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainable Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest-green: #2d5a27;
+            --leaf-green: #4CAF50;
+            --earth-brown: #5d4037;
+            --sun-yellow: #fbc02d;
+            --cream-white: #f9fbe7;
+            --soft-yellow: #fff9c4;
+        }
+
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--cream-white);
+            color: var(--earth-brown);
+            overflow-x: hidden;
+        }
+       /* ===================== */
+/* 🚀 LAUNCH SCREEN */
+/* ===================== */
+
+#launchScreen {
+    position: fixed;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(135deg, #d8d52b, #4CAF50);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 9999;
+    overflow: hidden;
+}
+
+.launch-text {
+    color: white;
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin-bottom: 40px;
+    text-align: center;
+    animation: fadeIn 1.5s ease-in-out;
+}
+
+.rocket {
+    font-size: 80px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: rocketFly 3s ease-in-out forwards;
+}
+
+/* Rocket flies from center to top-right */
+@keyframes rocketFly {
+    0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    }
+    100% {
+        transform: translate(400px, -400px) scale(0.4) rotate(25deg);
+        opacity: 0;
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+        /* Floating O2 Animation */
+        .o2-float {
+            position: fixed;
+            color: rgba(76, 175, 80, 0.3);
+            font-weight: bold;
+            font-size: 24px;
+            z-index: 999;
+            pointer-events: none;
+            animation: float 10s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) translateX(50px); opacity: 0; }
+        }
+
+        .page { display: none; min-height: 100vh; padding: 20px; position: relative; }
+        .active { display: flex; flex-direction: column; align-items: center; }
+
+        /* Auth Page */
+        #loginPage { background: linear-gradient(135deg, var(--leaf-green), var(--forest-green)); color: white; justify-content: center; }
+        .auth-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; color: var(--earth-brown); }
+        
+        /* Dashboard */
+        #dashboardPage { 
+            background: url('https://images.unsplash.com/photo-1542601906990-b4d3fb773b09?auto=format&fit=crop&q=80&w=1000') center/cover;
+            background-attachment: fixed;
+        }
+        .overlay { background: rgba(255, 255, 255, 0.85); width: 100%; height: 100%; position: absolute; top:0; z-index: 0; }
+        .content-wrap { position: relative; z-index: 1; width: 100%; max-width: 800px; text-align: center; }
+
+        h1 { font-size: 3rem; color: var(--forest-green); text-shadow: 2px 2px white; margin-bottom: 30px; }
+
+        .btn-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .main-btn {
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(to right, var(--forest-green), var(--leaf-green));
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .main-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+        .extra-btn { background: linear-gradient(to right, var(--earth-brown), #8d6e63); font-size: 0.9rem; }
+
+        /* Generic Page Styles */
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 90%; max-width: 900px; margin-top: 60px; }
+        .home-icon { position: absolute; top: 20px; left: 20px; font-size: 1.5rem; cursor: pointer; background: var(--sun-yellow); padding: 10px; border-radius: 50%; z-index: 10; }
+
+        /* Tracker Inputs */
+        .input-group { margin-bottom: 20px; text-align: left; }
+        input[type="number"], input[type="text"], input[type="password"], input[type="email"] {
+            width: 100%; padding: 12px; border: 2px solid var(--soft-yellow); border-radius: 10px; outline: none;
+        }
+
+        /* Quiz Styles */
+        .quiz-q { display: none; margin-bottom: 20px; }
+        .quiz-q.active-q { display: block; }
+        .feedback-box { padding: 10px; border-radius: 10px; margin-top: 10px; font-weight: bold; }
+        .correct { background: #c8e6c9; color: #2e7d32; }
+        .wrong { background: #ffcdd2; color: #c62828; }
+
+        /* Eco Activities Animation */
+        #ecoActivitiesPage { background: url('https://howtoconserve.org/2016/08/14/10-eco-friendly-activities/') center/cover; }
+        .smiling-tree { font-size: 100px; animation: bounce 2s infinite ease-in-out; margin: 20px; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-20px) rotate(10deg); } }
+
+        /* Progress Ranking */
+        .ranking { display: flex; justify-content: space-around; margin-top: 20px; background: var(--soft-yellow); padding: 15px; border-radius: 15px; }
+    </style>
+</head>
+<body onload="generateO2()">
+<!-- 🚀 LAUNCH SCREEN -->
+<div id="launchScreen">
+    <div class="launch-text">LAUNCHING SUSTAINABLE TRACKER</div>
+    <div class="rocket">🚀</div>
+</div>
+
+    <div id="o2-container"></div>
+
+    <div id="loginPage" class="page active">
+        <div class="auth-card">
+            <h2 style="text-align:center">Welcome Eco-Warrior!🌱</h2>
+            <div class="input-group">
+                <label>Email ID</label>
+                <input type="email" placeholder="nature@earth.com">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" placeholder="••••••••">
+            </div>
+            <button class="main-btn" style="width:100%" onclick="nav('dashboardPage')">Login / Sign Up</button>
+        </div>
+    </div>
+    
+
+    <div id="dashboardPage" class="page">
+        <div class="overlay"></div>
+        <div class="content-wrap">
+            <h1>SUSTAINABLE TRACKER</h1>
+            <div class="btn-vertical">
+                <button class="main-btn" onclick="nav('trackerPage')">1. ECO TRACKER</button>
+                <button class="main-btn" onclick="nav('tipsPage')">2. SUSTAINABLE TIPS</button>
+                <button class="main-btn" onclick="nav('quizPage')">3. ECO QUIZ</button>
+                <button class="main-btn" onclick="nav('activitiesPage')">4. ECO ACTIVITIES</button>
+                
+                <hr style="width:100%; border:1px solid #ddd">
+                <button class="main-btn extra-btn" onclick="nav('awarenessPage')">Awareness Hub</button>
+                <button class="main-btn extra-btn" onclick="nav('goalsPage')">My Green Goals</button>
+                <!-- 🦜 AI Terra Floating Button -->
+<div onclick="nav('terraPage'); speakGreeting();" 
+     style="position:fixed; top:25px; right:25px; 
+     width:80px; height:80px; 
+     background:linear-gradient(135deg,#4CAF50,#1b5e20);
+     border-radius:50%; display:flex; 
+     align-items:center; justify-content:center; 
+     cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.3);
+     z-index:1000; animation:floatTerra 3s infinite ease-in-out;">
+
+    <span style="font-size:40px;">🦜</span>
+</div>
+
+<style>
+@keyframes floatTerra {
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-10px);}
+}
+</style>
+            </div>
+
+            <div class="card" style="margin-top:40px; background: rgba(255,255,255,0.9);">
+                <h3>Global Carbon Ranking</h3>
+                <div class="ranking">
+                    <div>🏆 #124 Local</div>
+                    <div>⭐ 850 Eco-Points</div>
+                    <div>🌱 Level: Sprout</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="trackerPage" class="page">
+        <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+        <div class="card">
+            <h2>Daily Eco Tracker</h2>
+            <div class="input-group">
+                <label>How much fuel used today? (Liters)</label>
+                <input type="number" id="fuel" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>How much water used today? (Liters)</label>
+                <input type="number" id="water" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>Electricity spent today? (kWh)</label>
+                <input type="number" id="elec" placeholder="0">
+            </div>
+            <button class="main-btn" onclick="calculateFootprint()">Calculate Impact</button>
+            
+            <div id="trackerResult" style="margin-top:20px; display:none;">
+                <canvas id="trackerChart" width="400" height="200"></canvas>
+                <div id="aiSuggestion" style="padding:15px; background:var(--soft-yellow); border-radius:10px; margin-top:15px"></div>
+            </div>
+        </div>
+    </div>
+
+   <div id="tipsPage" class="page" style="background: url('https://d32m1btok6bzqh.cloudfront.net/wp-content/uploads/2019/10/CarbonFootPrint.jpg') center/cover fixed;">
+    
+    <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+
+    <!-- Dark Overlay Added -->
+    <div class="overlay" style="background: rgba(0, 40, 20, 0.65);"></div>
+
+    <div class="content-wrap">
+        <div class="card" style="text-align:left; background: rgba(255,255,255,0.5);">
+            
+            <h2>Sustainable Living Guide</h2>
+            <p>Reduce your carbon footprint by focusing on energy efficiency, sustainable transportation, and mindful consumption...</p>
+            
+            <div style="height: 400px; overflow-y: auto;">
+                
+                <h3>Energy & Home</h3>
+                <ul>
+                    <li>Switch to LEDs: Replace old bulbs with energy-efficient LED bulbs.</li>
+                    <li>Adjust Thermostat: Lower heating by 2°C in winter.</li>
+                    <li>Unplug Electronics: Stop vampire power drain.</li>
+                </ul>
+
+                <h3>Transportation</h3>
+                <ul>
+                    <li>Drive Less: Bike or use public transit.</li>
+                    <li>Go Electric: Consider hybrid vehicles.</li>
+                </ul>
+
+                <h3>Diet & Food</h3>
+                <ul>
+                    <li>Eat Less Meat: Reduce red meat consumption.</li>
+                    <li>Compost: Reduce methane from landfills.</li>
+                </ul>
+
+                <h3>Digital Hygiene</h3>
+                <ul>
+                    <li>Delete unnecessary emails to lower data center energy usage.</li>
+                </ul>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="quizPage" class="page">
+        <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+        <div class="card">
+            <h2>Quick Eco-Quiz</h2>
+            <div id="quizContainer">
+                <div class="quiz-q active-q" id="q1">
+                    <p>1. When is World Environment Day celebrated?</p>
+                    <p>a) April 22 | b) June 5 | c) September 22</p>
+                    <input type="text" id="ans1" placeholder="Your answer (a, b, or c)">
+                    <button class="main-btn" onclick="checkQuiz(1, 'b')">Next</button>
+                    <div id="fb1"></div>
+                </div>
+                <div class="quiz-q" id="q2">
+                    <p>2. Which gas is the most significant greenhouse contributor?</p>
+                    <p>a) Oxygen | b) Nitrogen | c) Carbon dioxide</p>
+                    <input type="text" id="ans2" placeholder="Your answer">
+                    <button class="main-btn" onclick="checkQuiz(2, 'c')">Next</button>
+                    <div id="fb2"></div>
+                </div>
+                <div class="quiz-q" id="q3">
+                    <p>3. What does "reducing carbon footprint" mean?</p>
+                    <p>a) Plastic products | b) Public transport | c) Air travel</p>
+                    <input type="text" id="ans3" placeholder="Your answer">
+                    <button class="main-btn" onclick="checkQuiz(3, 'b')">Next</button>
+                    <div id="fb3"></div>
+                </div>
+                <div class="quiz-q" id="q4">
+                    <p>4. Which is a renewable energy source?</p>
+                    <p>a) Coal | b) Solar Power | c) Natural Gas</p>
+                    <input type="text" id="ans4" placeholder="Your answer">
+                    <button class="main-btn" onclick="checkQuiz(4, 'b')">Next</button>
+                    <div id="fb4"></div>
+                </div>
+                <div class="quiz-q" id="q5">
+                    <p>5. Main cause of ocean pollution?</p>
+                    <p>a) Sunscreen | b) Plastic waste | c) Seaweed</p>
+                    <input type="text" id="ans5" placeholder="Your answer">
+                    <button class="main-btn" onclick="submitQuiz()">Submit Quiz</button>
+                    <div id="fb5"></div>
+                </div>
+            </div>
+
+            <div id="quizResult" style="display:none; text-align:center;">
+                <h3 id="scoreDisplay"></h3>
+                <button class="main-btn" onclick="showAnswers()">View Answers</button>
+                <div id="finalAnswers" style="display:none; margin-top:20px; text-align:left; border-top:1px solid #ddd; padding-top:10px;">
+                    <p>1. Answer: b) June 5</p>
+                    <p>2. Answer: c) Carbon dioxide</p>
+                    <p>3. Answer: b) Using public transport and saving energy</p>
+                    <p>4. Answer: b) Solar Power</p>
+                    <p>5. Answer: b) Plastic waste</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div id="activitiesPage" class="page">
+    <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+
+    <div class="card" style="text-align:center; background: rgba(255,255,255,0.9); max-height:80vh; overflow-y:auto;">
+        
+        <div class="smiling-tree">🌳😊</div>
+        <h2>Eco-Friendly Activities</h2>
+
+        <p>
+            Eco-friendly activities promote sustainability through actions like planting trees, composting, waste reduction, and energy conservation. 
+            Key initiatives include starting community gardens, cleaning up public spaces, conducting energy audits, and engaging in upcycling projects to minimize waste.
+        </p>
+
+        <hr style="margin:20px 0;">
+
+        <h3>🌿 Key Sustainable Activities</h3>
+
+        <div style="text-align:left; margin-top:15px;">
+
+            <h4>🥗 Dietary Shifts</h4>
+            <ul>
+                <li>Reduce meat and dairy consumption, especially beef and lamb, to significantly lower carbon emissions.</li>
+                <li>Eat locally sourced and seasonal food to minimize transportation impact.</li>
+                <li>Support organic farming practices to reduce chemical pollution.</li>
+            </ul>
+
+            <h4>💡 Energy Efficiency at Home</h4>
+            <ul>
+                <li>Switch to LED lighting to reduce electricity consumption.</li>
+                <li>Unplug unused electronics to prevent phantom energy drain.</li>
+                <li>Install smart thermostats for optimized heating and cooling.</li>
+                <li>Upgrade insulation to prevent heat loss.</li>
+                <li>Switch to renewable energy providers whenever possible.</li>
+            </ul>
+
+            <h4>🚲 Sustainable Transportation</h4>
+            <ul>
+                <li>Prioritize walking, cycling, or using public transport.</li>
+                <li>If driving, opt for electric vehicles or carpool.</li>
+                <li>Reduce air travel and choose trains for holidays when possible.</li>
+                <li>Plan efficient travel routes to reduce fuel consumption.</li>
+            </ul>
+
+            <h4>♻️ Waste Reduction (Reduce, Reuse, Recycle)</h4>
+            <ul>
+                <li>Buy second-hand products and repair broken items instead of replacing them.</li>
+                <li>Avoid single-use plastics and carry reusable bags and bottles.</li>
+                <li>Compost food waste to prevent methane emissions in landfills.</li>
+                <li>Practice mindful consumption before making purchases.</li>
+            </ul>
+
+            <h4>💻 Digital & Consumer Habits</h4>
+            <ul>
+                <li>Reduce unnecessary cloud storage and delete unused emails.</li>
+                <li>Buy fewer but more durable and sustainable products.</li>
+                <li>Support eco-conscious brands and ethical companies.</li>
+            </ul>
+
+            <h4>📢 Advocacy & Offsetting</h4>
+            <ul>
+                <li>Support policies promoting renewable energy and sustainability.</li>
+                <li>Participate in environmental awareness campaigns.</li>
+                <li>Purchase carbon offsets for unavoidable emissions.</li>
+                <li>Encourage friends and family to adopt sustainable habits.</li>
+            </ul>
+
+        </div>
+
+        <hr style="margin:20px 0;">
+
+        <p style="font-weight:600; color:#2d5a27;">
+            🌍 Every small action contributes to a healthier planet. Start today and grow a greener tomorrow!
+        </p>
+
+    </div>
+</div>
+<div id="awarenessPage" class="page">
+    <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+    
+    <div class="card" style="max-height:80vh; overflow-y:auto; text-align:left;">
+        
+        <h2>Awareness Hub 🌍</h2>
+
+        <p>
+            Environmental awareness means understanding how our daily actions impact the planet and taking responsibility to make sustainable choices. 
+            🌱 Awareness is the first and most powerful step toward protecting Earth for future generations.
+        </p>
+
+        <hr style="margin:20px 0;">
+
+        <h3>🌳 Why Environmental Awareness Matters</h3>
+        <ul>
+            <li>🌡 Climate change is increasing global temperatures due to greenhouse gas emissions.</li>
+            <li>🌊 Rising sea levels threaten coastal communities.</li>
+            <li>🐾 Wildlife habitats are shrinking because of deforestation and pollution.</li>
+            <li>💧 Fresh water resources are becoming scarce in many regions.</li>
+            <li>🏭 Industrial pollution affects air quality and human health.</li>
+        </ul>
+
+        <hr style="margin:20px 0;">
+
+        <h3>📊 Did You Know?</h3>
+        <ul>
+            <li>🌲 A single tree can absorb up to 48 lbs of CO₂ per year.</li>
+            <li>🚆 Choosing a train over a short-haul flight can reduce travel emissions by up to 84%.</li>
+            <li>♻ Recycling one aluminum can saves enough energy to power a TV for 3 hours.</li>
+            <li>💡 LED bulbs use up to 75% less energy than traditional bulbs.</li>
+            <li>🌎 Nearly 8 million tons of plastic enter the ocean every year.</li>
+        </ul>
+
+        <hr style="margin:20px 0;">
+
+        <h3>🌿 How You Can Spread Awareness</h3>
+        <ul>
+            <li>📢 Share sustainable tips on social media.</li>
+            <li>🏫 Conduct eco-awareness programs in schools and colleges.</li>
+            <li>🧹 Participate in local clean-up drives.</li>
+            <li>🌳 Organize tree-planting campaigns.</li>
+            <li>🛒 Encourage friends and family to choose eco-friendly products.</li>
+        </ul>
+
+        <hr style="margin:20px 0;">
+
+        <h3>🌎 Real-Life Example</h3>
+        <p>
+            If 100 people reduce their electricity usage by just 1 kWh per day ⚡, 
+            it can prevent hundreds of kilograms of CO₂ emissions annually. 
+            Small collective actions create massive environmental impact.
+        </p>
+
+        <hr style="margin:20px 0;">
+
+        <p style="font-weight:600; color:#2d5a27; text-align:center;">
+            🌍 Awareness leads to Action. Action leads to Change.  
+            Be the reason our planet breathes easier today and tomorrow! 💚
+        </p>
+
+    </div>
+</div>
+   <div id="goalsPage" class="page">
+    <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+    
+    <div class="card">
+        <h2>My Green Goals</h2>
+
+        <ul style="text-align:left; line-height:1.8;">
+            
+            <li>✅ 🛍 Use reusable bag this week</li>
+            <li>⬜ 🌱 Plant 2 saplings</li>
+            <li>⬜ 🍽 0% Food waste</li>
+            <li>⬜ 💡 Switch all home lights to LED bulbs</li>
+            <li>⬜ 🚲 Use bicycle or walk for short trips</li>
+            <li>⬜ 🔌 Unplug unused electronics daily</li>
+            <li>⬜ 🚿 Reduce shower time to 5 minutes</li>
+            <li>⬜ ♻️ Separate dry and wet waste properly</li>
+            <li>⬜ 🥗 Eat vegetarian meals at least 3 days a week</li>
+            <li>⬜ 🧴 Avoid single-use plastics</li>
+            <li>⬜ 📧 Delete unnecessary emails to reduce digital carbon footprint</li>
+            <li>⬜ 🌍 Support one eco-friendly brand this month</li>
+            <li>⬜ 🌳 Participate in a local clean-up drive</li>
+            <li>⬜ 🚆 Choose train over flight for next short travel</li>
+            <li>⬜ ☀️ Explore renewable energy options for home</li>
+
+        </ul>
+
+        <hr style="margin:20px 0;">
+
+        <p style="font-weight:600; color:#2d5a27;">
+            🌿 Small sustainable habits today create a greener world tomorrow!
+        </p>
+
+    </div>
+</div>
+    <script>
+        // Navigation
+        function nav(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+         // 🚀 Launch Screen Auto Hide
+window.addEventListener("load", function() {
+    setTimeout(() => {
+        document.getElementById("launchScreen").style.display = "none";
+    }, 3000); // 3 seconds animation
+});
+        // Floating O2
+        function generateO2() {
+            const container = document.getElementById('o2-container');
+            for(let i=0; i<15; i++) {
+                let div = document.createElement('div');
+                div.className = 'o2-float';
+                div.innerText = 'O2';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(div);
+            }
+        }
+
+        // Carbon Footprint Logic
+let chartInstance = null;
+
+function calculateFootprint() {
+    const fuel = parseFloat(document.getElementById('fuel').value) || 0;
+    const water = parseFloat(document.getElementById('water').value) || 0;
+    const elec = parseFloat(document.getElementById('elec').value) || 0;
+
+    // Carbon Calculation
+    const wasted = (fuel * 2.3) + (elec * 0.5) + (water * 0.01);
+    const saved = (10 - wasted) > 0 ? (10 - wasted) : 0;
+
+    document.getElementById('trackerResult').style.display = 'block';
+
+    if (chartInstance) chartInstance.destroy();
+
+    const ctx = document.getElementById('trackerChart').getContext('2d');
+
+    chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['🌱 Carbon Saved', '🔥 Carbon Wasted'],
+            datasets: [{
+                data: [saved, wasted],
+                borderRadius: 20,
+                barThickness: 60,
+                backgroundColor: function(context) {
+                    const chart = context.chart;
+                    const {ctx, chartArea} = chart;
+                    if (!chartArea) return;
+
+                    let gradient;
+
+                    if (context.dataIndex === 0) {
+                        gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+                        gradient.addColorStop(0, "#1b5e20");
+                        gradient.addColorStop(1, "#66bb6a");
+                    } else {
+                        gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+                        gradient.addColorStop(0, "#b71c1c");
+                        gradient.addColorStop(1, "#ef5350");
+                    }
+                    return gradient;
+                }
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: {
+                duration: 2500,
+                easing: 'easeOutElastic'
+            },
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)'
+                    }
+                }
+            }
+        }
+    });
+
+    // 🌳 Tree Growth Effect (Animated Counter)
+    let displaySaved = 0;
+    let displayWasted = 0;
+
+    const counterInterval = setInterval(() => {
+        displaySaved += saved / 40;
+        displayWasted += wasted / 40;
+
+        if (displaySaved >= saved && displayWasted >= wasted) {
+            displaySaved = saved;
+            displayWasted = wasted;
+            clearInterval(counterInterval);
+        }
+
+        document.getElementById('aiSuggestion').innerHTML = `
+        <div style="animation:fadeIn 1s ease;">
+            🌍 <b>Carbon Summary</b><br><br>
+            🌱 Saved: <span style="color:#2e7d32">${displaySaved.toFixed(2)} kg CO₂</span><br>
+            🔥 Wasted: <span style="color:#c62828">${displayWasted.toFixed(2)} kg CO₂</span><br><br>
+        </div>
+        `;
+    }, 40);
+
+    // 🤖 Detailed AI Suggestion
+    setTimeout(() => {
+        let suggestionText = "";
+
+        if (wasted <= 3) {
+            suggestionText = `
+            🌟 <b>Excellent Eco Performance!</b><br>
+            💚 Your carbon waste is very low today.<br>
+            🌿 Keep using public transport, save electricity, and conserve water!<br>
+            🚀 You're growing a greener planet!
+            `;
+        } else if (wasted <= 6) {
+            suggestionText = `
+            ⚡ <b>Moderate Impact Detected</b><br>
+            🔌 Try unplugging unused devices.<br>
+            🚲 Consider biking or carpooling.<br>
+            💧 Reduce water usage slightly tomorrow.
+            `;
+        } else {
+            suggestionText = `
+            🚨 <b>High Carbon Impact Alert!</b><br>
+            🔥 Fuel or electricity usage is high.<br>
+            🌳 Plant a tree to offset emissions.<br>
+            ♻️ Switch to renewable energy where possible.<br>
+            🌎 Small changes today = Big impact tomorrow!
+            `;
+        }
+
+        document.getElementById('aiSuggestion').innerHTML += `
+        <div style="margin-top:15px; padding:15px; background:#fff9c4; border-radius:12px; animation:fadeIn 1.5s ease;">
+            🤖 <b>AI Eco Suggestion</b><br><br>
+            ${suggestionText}
+        </div>
+        `;
+    }, 1800);
+}
+
+        // Quiz Logic
+        let quizScore = 0;
+        function checkQuiz(qNum, correctAns) {
+            const userAns = document.getElementById('ans' + qNum).value.toLowerCase();
+            const fb = document.getElementById('fb' + qNum);
+            
+            if(userAns === correctAns) {
+                fb.innerHTML = "<div class='feedback-box correct'>Correct Answer!</div>";
+                quizScore += 10;
+            } else {
+                fb.innerHTML = "<div class='feedback-box wrong'>Wrong Answer!</div>";
+            }
+
+            setTimeout(() => {
+                document.getElementById('q' + qNum).classList.remove('active-q');
+                if(qNum < 5) {
+                    document.getElementById('q' + (qNum + 1)).classList.add('active-q');
+                }
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('quizResult').style.display = 'block';
+            document.getElementById('scoreDisplay').innerText = "Total Score: " + quizScore + " / 50";
+        }
+
+        function showAnswers() {
+            document.getElementById('finalAnswers').style.display = 'block';
+        }
+        // 🎤 Female Voice Greeting
+function speakGreeting() {
+    const text = "Hi, I'm Terra. How can I help you!";
+    const speech = new SpeechSynthesisUtterance(text);
+    
+    speech.pitch = 1.3;
+    speech.rate = 1;
+    
+    const voices = speechSynthesis.getVoices();
+    const femaleVoice = voices.find(voice => 
+        voice.name.toLowerCase().includes("female") ||
+        voice.name.toLowerCase().includes("zira") ||
+        voice.name.toLowerCase().includes("samantha")
+    );
+    
+    if (femaleVoice) speech.voice = femaleVoice;
+
+    speechSynthesis.speak(speech);
+}
+
+// 🤖 Terra AI Reply Logic
+function terraReply() {
+    const input = document.getElementById("terraInput").value.toLowerCase();
+    const chatBox = document.getElementById("chatBox");
+
+    if (!input) return;
+
+    chatBox.innerHTML += `<p><b>You:</b> ${input}</p>`;
+
+    let reply = "🌍 That's a great question! Try reducing waste and saving energy daily.";
+
+    if (input.includes("carbon")) {
+        reply = "🌱 Carbon footprint is the total greenhouse gases caused by your actions. Reduce fuel use and electricity to lower it!";
+    } 
+    else if (input.includes("plastic")) {
+        reply = "♻️ Avoid single-use plastics and always carry reusable bags and bottles.";
+    } 
+    else if (input.includes("energy")) {
+        reply = "💡 Switch to LED bulbs and unplug unused devices to save energy!";
+    } 
+    else if (input.includes("tree")) {
+        reply = "🌳 Planting trees absorbs CO₂ and improves air quality!";
+    }
+
+    setTimeout(() => {
+        chatBox.innerHTML += `<p style="color:#2d5a27;"><b>Terra:</b> ${reply}</p>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }, 600);
+
+    document.getElementById("terraInput").value = "";
+}
+
+    </script>
+    <div id="terraPage" class="page">
+    <div class="home-icon" onclick="nav('dashboardPage')">🏠</div>
+
+    <div class="card" style="text-align:center; max-width:600px;">
+        
+        <!-- Logo Center -->
+        <div style="width:150px; height:150px; 
+                    background:linear-gradient(135deg,#4CAF50,#1b5e20);
+                    border-radius:50%; 
+                    display:flex; align-items:center; 
+                    justify-content:center; 
+                    margin:20px auto; 
+                    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+                    animation:fadeIn 1s ease;">
+            <span style="font-size:70px;">🦜</span>
+        </div>
+
+        <h2>Hi, I'm Terra 🌿</h2>
+        <p id="terraGreeting" style="font-weight:600;">
+            How can I help you..!!!
+        </p>
+
+        <!-- Chat Area -->
+        <div id="chatBox" style="margin-top:20px; text-align:left; 
+                                 max-height:250px; overflow-y:auto; 
+                                 background:#f9fbe7; padding:15px; 
+                                 border-radius:10px;">
+        </div>
+
+        <!-- Input -->
+        <!-- Input Section -->
+<div style="margin-top:15px; display:flex; gap:10px; align-items:center;">
+    
+    <input type="text" id="terraInput" 
+           placeholder="Ask your eco doubt here..." 
+           style="flex:1; padding:10px; border-radius:10px; border:2px solid #4CAF50;"
+           onkeydown="if(event.key==='Enter'){terraReply();}">
+    
+    <!-- Voice Button -->
+    <button onclick="startRecording()" 
+            style="width:50px; height:50px; border-radius:50%; 
+                   border:none; cursor:pointer;
+                   background:linear-gradient(135deg,#ff5252,#b71c1c);
+                   color:white; font-size:20px;">
+        🎤
+    </button>
+
+    <button class="main-btn" onclick="terraReply()">Ask</button>
+</div>
+
+    </div>
+</div>
+<script>
+let recognition;
+let isRecording = false;
+
+// -------------------- Female Voice Greeting --------------------
+function speakGreeting() {
+    const msg = new SpeechSynthesisUtterance("Hii, I'm Terra. How can I help you?");
+    msg.pitch = 1.3;
+    msg.rate = 1;
+    
+    const voices = speechSynthesis.getVoices();
+    const femaleVoice = voices.find(v => v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("google uk english female"));
+    
+    if (femaleVoice) msg.voice = femaleVoice;
+
+    speechSynthesis.speak(msg);
+}
+
+// -------------------- Terra Reply Logic --------------------
+function terraReply() {
+    const input = document.getElementById("terraInput");
+    const chatBox = document.getElementById("chatBox");
+    const userText = input.value.trim();
+    if (!userText) return;
+
+    chatBox.innerHTML += `<p><strong>You:</strong> ${userText}</p>`;
+
+    let reply = getEcoAnswer(userText);
+
+    chatBox.innerHTML += `<p style="color:green;"><strong>Terra:</strong> ${reply}</p>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    speakTerra(reply);
+
+    input.value = "";
+}
+
+// -------------------- Eco AI Logic --------------------
+function getEcoAnswer(question) {
+    question = question.toLowerCase();
+
+    if (question.includes("carbon")) 
+        return "Carbon footprint is the total greenhouse gases caused by your activities. 🌍 Try reducing electricity and transport emissions!";
+    
+    if (question.includes("plastic")) 
+        return "Avoid single-use plastics and switch to reusable bags and bottles. ♻️";
+    
+    if (question.includes("tree")) 
+        return "Planting trees helps absorb CO2 and cool the planet. 🌳 One tree can absorb up to 48 lbs of CO2 per year!";
+    
+    if (question.includes("energy")) 
+        return "Use LED bulbs and switch off unused appliances to save energy. 💡";
+    
+    return "That’s a great eco question! 🌿 Try reducing waste, saving energy, and choosing sustainable transport.";
+}
+
+// -------------------- Female Voice Reply --------------------
+function speakTerra(text) {
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.pitch = 1.3;
+    msg.rate = 1;
+
+    const voices = speechSynthesis.getVoices();
+    const femaleVoice = voices.find(v => v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("google uk english female"));
+    
+    if (femaleVoice) msg.voice = femaleVoice;
+
+    speechSynthesis.speak(msg);
+}
+
+// -------------------- Voice Recording --------------------
+function startRecording() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert("Speech recognition not supported in this browser.");
+        return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+
+    recognition.start();
+    isRecording = true;
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("terraInput").value = transcript;
+    };
+
+    recognition.onend = function() {
+        isRecording = false;
+    };
+}
+</script>
+</body>
+</html>
